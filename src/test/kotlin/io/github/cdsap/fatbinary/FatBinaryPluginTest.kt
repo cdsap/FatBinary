@@ -198,8 +198,14 @@ class FatBinaryPluginTest {
         extension.mainClass = "com.example.Main"
 
         val fatBinary = project.tasks.named("fatBinary", FatBinaryTask::class.java).get()
+        extension.name = "configured-binary"
+        assertEquals(project.file("configured-binary"), fatBinary.outputFile.get().asFile)
+
+        extension.name = ""
+        val customBuildDir = project.file("custom-build")
+        project.layout.buildDirectory.set(customBuildDir)
         assertEquals(
-            project.layout.buildDirectory.file(project.name).get().asFile,
+            File(customBuildDir, "layout-demo"),
             fatBinary.outputFile.get().asFile
         )
     }
