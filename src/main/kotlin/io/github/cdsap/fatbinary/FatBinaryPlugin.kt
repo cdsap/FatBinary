@@ -13,10 +13,11 @@ class FatBinaryPlugin : Plugin<Project> {
 
     override fun apply(target: Project) {
         val extension = target.extensions.create("fatBinary", FatBinaryExtension::class.java)
+        val projectName = target.name
 
         target.pluginManager.withPlugin("java") {
             val fatJarProvider = registerFatJar(target, extension)
-            registerFatBinary(target, extension, fatJarProvider)
+            registerFatBinary(target, extension, fatJarProvider, projectName)
         }
     }
 
@@ -43,7 +44,8 @@ class FatBinaryPlugin : Plugin<Project> {
     private fun registerFatBinary(
         project: Project,
         extension: FatBinaryExtension,
-        fatJarProvider: TaskProvider<Jar>
+        fatJarProvider: TaskProvider<Jar>,
+        projectName: String
     ) {
         project.tasks.register<FatBinaryTask>("fatBinary") {
             group = "Build"
@@ -55,11 +57,11 @@ class FatBinaryPlugin : Plugin<Project> {
             this.fatJar.set(fatJarArchive)
             this.outputFile.set(
                 project.layout.file(
-                    project.provider {
+                    project.layout.buildDirectory.map { buildDir ->
                         FatBinaryOutputFileResolver.resolve(
                             configuredName = extension.name,
-                            buildDir = project.layout.buildDirectory.get().asFile,
-                            projectName = project.name
+                            buildDir = buildDir.asFile,
+                            projectName = projectName
                         )
                     }
                 )
